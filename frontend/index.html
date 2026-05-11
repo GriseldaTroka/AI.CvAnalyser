@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GrissCvAn — CV Analyzer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">AI Resume Matching</p>
+        <h1>Analyze CVs Against Job Descriptions</h1>
+        <p class="subtext">
+          Upload a PDF or DOCX resume, paste the job description, and get an instant match score with
+          detected and missing skills.
+        </p>
+        <div class="theme-switch" role="group" aria-label="Theme selector">
+          <button id="themeToggleBtn" type="button" class="theme-toggle" aria-pressed="false">🌙 Dark Mode</button>
+        </div>
+      </header>
+
+      <section class="module">
+        <div class="module-header">
+          <h2>Resume Analyzer</h2>
+          <p>Upload a CV and compare it against a job description.</p>
+        </div>
+
+        <section class="panel input-panel">
+          <form id="analyzeForm" class="form-grid">
+            <div class="field">
+              <label for="resumeFile">Resume File</label>
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload resume">
+                <p class="drop-title">Drag & drop your resume here</p>
+                <p class="drop-subtitle">or click to select a PDF or DOCX file</p>
+                <p id="selectedFile" class="selected-file">No file selected</p>
+                <input id="resumeFile" name="file" type="file" accept=".pdf,.docx" required />
+              </div>
+              <small>Accepted formats: PDF, DOCX</small>
+            </div>
+
+            <div class="field">
+              <label for="jobDescription">Job Description</label>
+              <textarea
+                id="jobDescription"
+                name="jobDescription"
+                rows="8"
+                placeholder="Paste the full job description here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="actions">
+              <button id="analyzeBtn" type="submit">Analyze Resume</button>
+              <span id="statusText" class="status">Ready</span>
+            </div>
+
+            <div id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+              <span id="progressText" class="progress-text">0%</span>
+            </div>
+          </form>
+        </section>
+
+        <section id="resultPanel" class="panel result-panel hidden" aria-live="polite">
+          <div class="score-card">
+            <h2>Match Score</h2>
+            <p id="matchScore" class="score">0%</p>
+          </div>
+
+          <div class="result-grid">
+            <article class="result-card">
+              <h3>Skills Found</h3>
+              <ul id="skillsFound" class="chips"></ul>
+              <div id="skillsFoundByCategory" class="category-groups"></div>
+            </article>
+
+            <article class="result-card">
+              <h3>Missing Skills</h3>
+              <ul id="missingSkills" class="chips"></ul>
+              <div id="missingSkillsByCategory" class="category-groups"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="errorPanel" class="panel error-panel hidden" aria-live="assertive">
+          <h2>Something went wrong</h2>
+          <p id="errorText"></p>
+        </section>
+      </section>
+
+      <section class="module">
+        <div class="module-header">
+          <h2>Job Application Tracker</h2>
+          <p>Track applications, update statuses, and send due reminders.</p>
+        </div>
+
+        <section class="panel tracker-panel" aria-live="polite">
+          <div class="tracker-layout">
+            <form id="trackerForm" class="form-grid tracker-form">
+              <div class="tracker-grid">
+                <div class="field">
+                  <label for="companyInput">Company</label>
+                  <input id="companyInput" type="text" required placeholder="e.g. Microsoft" />
+                </div>
+
+                <div class="field">
+                  <label for="roleInput">Role</label>
+                  <input id="roleInput" type="text" required placeholder="e.g. Data Analyst" />
+                </div>
+
+                <div class="field">
+                  <label for="statusInput">Status</label>
+                  <select id="statusInput">
+                    <option>Applied</option>
+                    <option>Interview</option>
+                    <option>Offer</option>
+                    <option>Rejected</option>
+                    <option>On Hold</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="appliedDateInput">Applied Date</label>
+                  <input id="appliedDateInput" type="date" />
+                </div>
+
+                <div class="field">
+                  <label for="reminderEmailInput">Reminder Email</label>
+                  <input id="reminderEmailInput" type="email" placeholder="you@example.com" />
+                </div>
+
+                <div class="field">
+                  <label for="reminderDateInput">Reminder Date</label>
+                  <input id="reminderDateInput" type="date" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="notesInput">Notes</label>
+                <textarea id="notesInput" rows="3" placeholder="Recruiter info, follow-up, interview notes..."></textarea>
+              </div>
+
+              <div class="actions">
+                <button id="saveApplicationBtn" type="submit">Save Application</button>
+                <span id="trackerStatus" class="status">Ready</span>
+              </div>
+            </form>
+
+            <div class="tracker-list-panel">
+              <div class="tracker-header">
+                <h3>Your Applications</h3>
+                <button id="sendRemindersBtn" type="button">Send Due Email Reminders</button>
+              </div>
+
+              <div class="tracker-filters">
+                <div class="field">
+                  <label for="searchInput">Search</label>
+                  <input id="searchInput" type="text" placeholder="Search company, role, notes..." />
+                </div>
+                <div class="field">
+                  <label for="statusFilter">Filter by status</label>
+                  <select id="statusFilter">
+                    <option value="">All</option>
+                    <option>Applied</option>
+                    <option>Interview</option>
+                    <option>Offer</option>
+                    <option>Rejected</option>
+                    <option>On Hold</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="trackerMessage" class="tracker-message"></div>
+              <div id="applicationsList" class="applications-list"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
